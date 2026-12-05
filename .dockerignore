@@ -1,0 +1,20 @@
+
+# Exclude build output except the executable application JAR
+target/*
+!target/seekr-1.0.0.jar
+
+# Git and environment files
+.git/
+.gitignore
+.dockerignore
+.env
+.env.*
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/

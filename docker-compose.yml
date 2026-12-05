@@ -1,0 +1,36 @@
+
+services:
+  db:
+    image: postgres:19
+    container_name: seekr-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: seekr_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SEEKR_DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - seekr_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d seekr_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: seekr:local
+    container_name: seekr-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SEEKR_DB_URL: jdbc:postgresql://db:5432/seekr_db
+      SEEKR_DB_USER: postgres
+      SEEKR_DB_PASSWORD: ${SEEKR_DB_PASSWORD}
+    ports:
+      - "8080:8080"
+
+volumes:
+  seekr_postgres_data:
