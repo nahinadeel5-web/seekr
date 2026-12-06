@@ -1,15 +1,21 @@
 
-# Use Java 25 runtime (compatible with Java 24 compiled classes)
-FROM eclipse-temurin:25-jre
+# Build stage
+FROM maven:3.9.9-eclipse-temurin-25 AS build
 
-# Application working directory
 WORKDIR /app
 
-# Copy the executable Spring Boot JAR
-COPY target/seekr-1.0.0.jar app.jar
+COPY pom.xml .
+COPY src ./src
 
-# Seekr REST API port
-EXPOSE 8080
+RUN mvn -B -DskipTests package
 
-# Start the application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Runtime stage
+FROM eclipse-temurin:25-jre
+
+WORKDIR /app
+
+COPY --from=build /app/target/seekr-1.0.0.jar app.jar
+
+EXPOSE 10000
+
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-10000} -jar app.jar"]
